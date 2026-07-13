@@ -1,7 +1,3 @@
--- Source 3: customers_db
--- Run once after the container is up to create the schema.
--- sqlcmd -S localhost,1433 -U sa -P 'YourStrong!Passw0rd' -i init_customers.sql
-
 IF DB_ID('CustomersDB') IS NULL
 BEGIN
     CREATE DATABASE CustomersDB;

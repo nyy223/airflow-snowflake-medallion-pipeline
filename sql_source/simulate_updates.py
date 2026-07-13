@@ -1,20 +1,3 @@
-"""
-Simulates ongoing changes in the two "on-prem" SQL Server databases,
-every 10 minutes:
-
-  - customers_db: occasionally inserts a brand-new customer, and updates
-    the email/city of a few existing customers (simulating CDC-style
-    change data you'd need to capture)
-  - inventory_db: adjusts stock_quantity for a handful of products
-    (simulating real inventory movement)
-
-Requires: pip install pymssql
-
-Usage:
-    python simulate_updates.py --once     # run a single update cycle (testing)
-    python simulate_updates.py            # loop forever, every 10 minutes
-"""
-
 import argparse
 import random
 import time
@@ -23,9 +6,9 @@ import uuid
 import pymssql
 
 CUSTOMERS_CONN = dict(server="localhost", port=1433, user="sa",
-                       password="YourStrong!Passw0rd", database="CustomersDB")
+                       password="password", database="CustomersDB")
 INVENTORY_CONN = dict(server="localhost", port=1434, user="sa",
-                       password="YourStrong!Passw0rd", database="InventoryDB")
+                       password="password", database="InventoryDB")
 
 CITIES = ["Surabaya", "Jakarta", "Bandung", "Medan", "Makassar"]
 

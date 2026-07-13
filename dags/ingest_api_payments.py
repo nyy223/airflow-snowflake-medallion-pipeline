@@ -15,15 +15,14 @@ with DAG(
     dag_id='ingest_api_payments',
     default_args=default_args,
     start_date=datetime(2026, 7, 10),
-    schedule='@hourly', # Jalan tiap jam
+    schedule='@hourly', # run every hour
     catchup=False
 ) as dag:
 
     @task
     def get_last_watermark():
-        """Cek di Snowflake, kapan data terakhir yang kita punya?"""
         hook = SnowflakeHook(snowflake_conn_id='snowflake_conn')
-        # Ambil created_at terbaru dari data JSON
+
         sql = "SELECT MAX(json_data:created_at::string) FROM ECOM_RAW.API_PAYMENTS.raw_payments"
         result = hook.get_first(sql)
         
@@ -31,7 +30,6 @@ with DAG(
         print(f"Last watermark found: {last_timestamp}")
         return last_timestamp
 
-    # Task untuk memanggil API
     extract_from_api = HttpOperator(
         task_id='extract_from_api',
         http_conn_id='payment_api',
@@ -44,11 +42,8 @@ with DAG(
 
     @task
     def load_to_snowflake(api_response):
-        """Masukkan hasil API ke Snowflake"""
-        # Pindahkan import ke dalam sini agar aman dari error UnboundLocal
         import json 
         
-        # Jika api_response ternyata masih string (belum jadi dict), kita parse
         if isinstance(api_response, str):
             api_response = json.loads(api_response)
 
@@ -63,7 +58,7 @@ with DAG(
         
         try:
             for row in data:
-                # Sekarang json.dumps pasti aman karena import ada di baris pertama fungsi
+
                 json_string = json.dumps(row)
                 sql = "INSERT INTO ECOM_RAW.API_PAYMENTS.raw_payments (json_data) SELECT PARSE_JSON(%s)"
                 cursor.execute(sql, (json_string,))
@@ -76,12 +71,10 @@ with DAG(
             cursor.close()
             conn.close()
 
-    # Alur Pipeline
+    # pipeline 
     watermark_val = get_last_watermark()
     api_call = extract_from_api
     
-    # Watermark jalan dulu, baru API dipanggil
     watermark_val >> api_call
     
-    # Load ke Snowflake menggunakan HASIL (.output) dari API
     load_to_snowflake(api_call.output)

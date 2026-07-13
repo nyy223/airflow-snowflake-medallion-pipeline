@@ -13,12 +13,12 @@ default_args = {
 with DAG(
     dag_id='master_dag',
     default_args=default_args,
-    schedule='@daily', # Atau tentukan jadwal rutinmu
+    schedule='@daily', 
     catchup=False,
     description='Orchestrator to run all  end-to-end pipelines'
 ) as dag:
 
-    # 1. Trigger DAG Ingest API
+    # 1. trigger DAG Ingest API
     trigger_api = TriggerDagRunOperator(
         task_id='trigger_ingest_api',
         trigger_dag_id='ingest_api_payments',
@@ -26,7 +26,7 @@ with DAG(
         deferrable=True
     )
 
-    # 2. Trigger DAG Ingest CSV
+    # 2. trigger DAG Ingest CSV
     trigger_csv = TriggerDagRunOperator(
         task_id='trigger_ingest_csv',
         trigger_dag_id='ingest_csv_orders',
@@ -34,7 +34,7 @@ with DAG(
         deferrable=True
     )
 
-    # 3. Trigger DAG Ingest SQL
+    # 3.trigger DAG Ingest SQL
     trigger_sql = TriggerDagRunOperator(
         task_id='trigger_ingest_sql',
         trigger_dag_id='ingest_sql_databases',
@@ -42,12 +42,12 @@ with DAG(
         deferrable=True
     )
 
-    # 4. Task Akhir: Refresh Gold Layer di Snowflake
+    # 4. refresh Gold Layer in Snowflake
     @task
     def refresh_gold_marts():
         hook = SnowflakeHook(snowflake_conn_id='snowflake_conn')
         
-        # SQL untuk membangun ulang tabel fakta (Gold Layer)
+        # SQL to rebuild fact tabel (Gold Layer)
         sql = """
         CREATE OR REPLACE TABLE ECOM_RAW.MARTS.fact_sales AS
         SELECT 
@@ -71,6 +71,5 @@ with DAG(
         hook.run(sql)
         print("Gold Layer (fact_sales) has been successfully refreshed!")
 
-    # --- DEFINISI ALUR (FLOW) ---
-    # Jalankan 3 ingest secara paralel, lalu refresh gold layer
+    # flow
     [trigger_api, trigger_csv, trigger_sql] >> refresh_gold_marts()

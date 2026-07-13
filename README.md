@@ -56,6 +56,52 @@ The Gold Layer serves as the finalized analytical layer where disparate datasets
 * **Infrastructure**: Docker & Docker Compose
 * **Languages**: Python, SQL
 
+## Getting Started
+
+Follow these instructions to set up the environment and run the pipeline locally.
+
+### Prerequisites
+- **Docker Desktop**: Required to run containerized services.
+- **Astro CLI**: Necessary for managing the Airflow environment.
+- **Python 3.9+**: For running local data simulators.
+- **Snowflake Account**: A trial or enterprise account to host the data warehouse.
+
+### 1. Environment Setup
+1. Clone the repository:
+   ```bash
+   git clone https://github.com/nyy223/airflow-snowflake-medallion-pipeline.git
+   cd airflow-snowflake-medallion-pipeline
+   ```
+2. Start the Airflow and SQL Server stack:
+   ```bash 
+   astro dev start
+   ```
+3. Initialize the source databases (MSSQL) with seed data:
+   ```bash
+   # Initialize Customers Database
+    docker exec -i customers_db /opt/mssql-tools18/bin/sqlcmd -S 127.0.0.1 -U sa -P 'password' -C < sql_source/init_customers.sql
+
+    # Initialize Inventory Database
+    docker exec -i inventory_db /opt/mssql-tools18/bin/sqlcmd -S 127.0.0.1 -U sa -P 'password' -C < sql_source/init_inventory.sql
+    ```
+### 2. Snowflake Configuration
+Log in to your Snowflake console and execute the DDL scripts provided in the documentation to create the database (`ECOM_RAW`), required schemas (`API_PAYMENTS`, `CSV_ORDERS`, `SQL_CUSTOMERS`, `MARTS`), and landing tables.
+
+### 3. Airflow Connections
+Access the Airflow UI at `http://localhost:8080` (default credentials: `admin/admin`) and configure the following connections:
+- `snowflake_conn`: Snowflake connection using your account credentials.
+- `mssql_customers`: Host: `host.docker.internal`, Port: `1433`, Schema: `CustomersDB`.
+- `mssql_inventory`: Host: `host.docker.internal`, Port: `1434`, Schema: `InventoryDB`.
+- `payment_api`: Host: `http://host.docker.internal`, Port: `8000`.
+
+### 4. Running Simulators
+To simulate live data streams, open three separate terminals and run:
+1. Payment API: `uvicorn payments.payment_api:app --port 8000`
+2. SQL Updates: `python sql_source/simulate_updates.py`
+3. CSV Production: `python orders/generate_orders.py --backfill 24`
+
+Once the simulators are active, trigger the `master_dag` from the Airflow UI to begin the end-to-end process.
+
 ## Repository Structure
 
 ```bash

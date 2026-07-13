@@ -1,20 +1,3 @@
-"""
-Source 1: Hourly CSV file source — "orders" data
---------------------------------------------------
-Simulates an e-commerce system that dumps a new CSV file every hour
-containing that hour's orders. Run once manually to generate a single
-hour's file, or run in a loop (via cron/Airflow) to keep producing new
-files.
-
-Usage:
-    python generate_orders.py                 # generate ONE file for "now"
-    python generate_orders.py --backfill 72    # generate 72 hourly files
-                                                  going back from now (for
-                                                  testing backfill logic)
-    python generate_orders.py --loop           # generate a new file every
-                                                  hour, forever (Ctrl+C to stop)
-"""
-
 import argparse
 import csv
 import os

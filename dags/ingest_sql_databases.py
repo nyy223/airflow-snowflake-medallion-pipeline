@@ -22,7 +22,7 @@ with DAG(
     def ingest_customers():
         sf_hook = SnowflakeHook(snowflake_conn_id='snowflake_conn')
         
-        # Ambil watermark (kita gunakan TRY_CAST agar aman)
+        # using watermark 
         sql_watermark = "SELECT TO_VARCHAR(MAX(updated_at), 'YYYY-MM-DD HH24:MI:SS') FROM ECOM_RAW.SQL_CUSTOMERS.raw_customers"
         try:
             res = sf_hook.get_first(sql_watermark)
@@ -40,7 +40,6 @@ with DAG(
             print("No new customers.")
             return
 
-        # --- JURUS PAMUNGKAS: Ubah ke String dengan Format yang Disukai Snowflake ---
         df['signup_date'] = pd.to_datetime(df['signup_date']).dt.strftime('%Y-%m-%d %H:%M:%S')
         df['updated_at'] = pd.to_datetime(df['updated_at']).dt.strftime('%Y-%m-%d %H:%M:%S')
 
@@ -67,7 +66,6 @@ with DAG(
             print("No new inventory updates.")
             return
 
-        # --- JURUS PAMUNGKAS ---
         df['updated_at'] = pd.to_datetime(df['updated_at']).dt.strftime('%Y-%m-%d %H:%M:%S')
 
         from snowflake.connector.pandas_tools import write_pandas

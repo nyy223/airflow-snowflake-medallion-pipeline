@@ -19,13 +19,10 @@ with DAG(
 
     @task
     def upload_to_snowflake_stage():
-        """Upload file CSV dari folder lokal Docker ke Snowflake Stage"""
         hook = SnowflakeHook(snowflake_conn_id='snowflake_conn')
         
-        # Path di dalam container (sesuai docker-compose volume)
         local_path = '/usr/local/airflow/include/data/incoming/orders'
         
-        # Ambil semua file .csv
         files = [f for f in os.listdir(local_path) if f.endswith('.csv')]
         
         if not files:
@@ -34,7 +31,7 @@ with DAG(
 
         for file in files:
             file_path = os.path.join(local_path, file)
-            # Perintah PUT untuk kirim file ke cloud
+
             sql = f"PUT 'file://{file_path}' @ECOM_RAW.CSV_ORDERS.orders_stage AUTO_COMPRESS=TRUE"
             hook.run(sql)
             print(f"Uploaded {file} to Snowflake Stage.")
@@ -43,14 +40,11 @@ with DAG(
 
     @task
     def copy_into_table(files):
-        """Pindahkan data dari Stage ke Tabel dengan Casting Timestamp"""
         if not files:
             return
 
         hook = SnowflakeHook(snowflake_conn_id='snowflake_conn')
         
-        # Perhatikan bagian TO_TIMESTAMP($7, ...)
-        # Ini untuk paksa Snowflake baca format: YYYY-MM-DD"T"HH24:MI:SSTZHTZM
         sql = """
         COPY INTO ECOM_RAW.CSV_ORDERS.raw_orders (
             order_id, 
@@ -77,11 +71,11 @@ with DAG(
         )
         ON_ERROR = 'CONTINUE'
         PURGE = TRUE
-        FORCE = TRUE; -- Tambahkan FORCE agar dia mau narik file yang tadi gagal
+        FORCE = TRUE; 
         """
         hook.run(sql)
         print("Successfully loaded data with explicit timestamp formatting.")
 
-    # Alur
+    # pipeline
     uploaded_files = upload_to_snowflake_stage()
     copy_into_table(uploaded_files)

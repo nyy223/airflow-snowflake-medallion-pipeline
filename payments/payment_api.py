@@ -1,25 +1,3 @@
-"""
-Source 2: Batch/streaming-style API source — "payment transactions"
----------------------------------------------------------------------
-A small FastAPI app that behaves like a real payments provider webhook/API:
-new transactions keep getting created in the background, and consumers
-(your Airflow DAG) pull new records using a watermark (`since` timestamp),
-just like a real incremental API integration.
-
-Run:
-    pip install fastapi uvicorn
-    uvicorn payment_api:app --reload --port 8000
-
-Endpoints:
-    GET /transactions?since=2026-07-10T10:00:00  -> new transactions after that time
-    GET /transactions                              -> all transactions (careful, grows)
-    GET /health                                     -> liveness check
-
-Airflow should call /transactions?since=<last_watermark> every run and
-store the max(created_at) it received as the new watermark — this is the
-"late-arriving data using watermarks" pattern from the project brief.
-"""
-
 import random
 import threading
 import time
@@ -52,9 +30,6 @@ def _make_transaction():
 
 
 def _background_generator():
-    """Keeps adding 1-5 new transactions every few seconds, forever,
-    simulating a live payment stream. This is what makes the source feel
-    like real streaming/batch data rather than a static fixture."""
     while True:
         with _lock:
             for _ in range(random.randint(1, 5)):

@@ -1,7 +1,3 @@
--- Source 4: inventory_db
--- Run once after the container is up to create the schema.
--- sqlcmd -S localhost,1434 -U sa -P 'YourStrong!Passw0rd' -i init_inventory.sql
-
 IF DB_ID('InventoryDB') IS NULL
 BEGIN
     CREATE DATABASE InventoryDB;
