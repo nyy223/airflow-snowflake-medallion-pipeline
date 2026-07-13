@@ -1,0 +1,28 @@
+services:
+  customers_db:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    platform: linux/amd64
+    container_name: customers_db
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: "YourStrong!Passw0rd"
+    ports:
+      - "1433:1433"
+    #volumes:
+      #- customers_data:/var/opt/mssql
+
+  inventory_db:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    platform: linux/amd64
+    container_name: inventory_db
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: "YourStrong!Passw0rd"
+    ports:
+      - "1434:1433"
+    #volumes:
+      #- inventory_data:/var/opt/mssql
+
+#volumes:
+  #customers_data:
+  #inventory_data:
