@@ -120,7 +120,6 @@ Once the simulators are active, trigger the `master_dag` from the Airflow UI to 
 │   ├── init_customers.sql      # SQL Server initialization for customers
 │   ├── init_inventory.sql      # SQL Server initialization for inventory
 │   └── simulate_updates.py     # SQL Server live data update simulator
-├── tests/                      # Unit tests for pipeline logic
 ├── Dockerfile                  # Airflow custom build configuration
 ├── docker-compose.override.yml # MSSQL services configuration
 ├── packages.txt                # OS-level dependencies
